@@ -15,6 +15,13 @@ import { VaultAllocation } from "@/lib/data";
 import { Button } from "../ui/button";
 import LeftArrow from "../icons/left-arrow";
 import RightArrow from "../icons/right-arrow";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@radix-ui/react-tooltip";
+import Info from "../icons/info";
 
 interface VaultAllocationBreakdownProps {
   allocations: VaultAllocation[];
@@ -50,12 +57,40 @@ export function VaultAllocationBreakdown({
         return allocation.percentage;
       case "vaultSupply":
         return (
-          <div className="flex items-center gap-2">
-            <div>{allocation.vaultSupply.amount}</div>
-            <div className="text-[11px] bg-[#fafafa1a] text-[#ffffffcc] px-[2px] py-1 rounded-[4px]">
-              {allocation.vaultSupply.usdValue}
+          <TooltipProvider>
+            <div className="flex items-center gap-2">
+              <div>{allocation.vaultSupply.amount}</div>
+              <div className="text-[11px] bg-[#fafafa1a] text-[#ffffffcc] px-[2px] py-1 rounded-[4px]">
+                {allocation.vaultSupply.usdValue}
+              </div>
+              {parseFloat(allocation.percentage) < 0.1 ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button size="icon" className="h-4 w-4 text-[#fffffff2] rounded-none bg">
+                      <Info className="h-3 w-3 text-white" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="max-w-xs p-2">
+                      <span className="font-bold text-[12px] text-white">
+                        Market has low total supply.
+                        <a
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="font-normal text-[#FFFFFFF2] text-[11px]"
+                          href="https://docs.morpho.org/interface/warnings/#what-are-the-warnings-on-the-morpho-interface"
+                        >
+                          Learn more →
+                        </a>
+                      </span>
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <></>
+              )}
             </div>
-          </div>
+          </TooltipProvider>
         );
       case "collateral":
         return (
@@ -132,7 +167,7 @@ export function VaultAllocationBreakdown({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {allocations.map((allocation) => (
+              {currentVaults.map((allocation) => (
                 <TableRow
                   key={allocation.id}
                   className="border-[#afafaf1a] hover:bg-[#202426]/50 h-[54px] text-[13px]"
